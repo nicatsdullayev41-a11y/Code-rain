@@ -3,346 +3,527 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Matrix Code Rain | Символы дождя</title>
+    <title>Hacker Matrix Rain | Neo-Interactive Console</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            user-select: none; /* делаем интерфейс более "хакерским", но текст консоли можно копировать */
         }
 
         body {
-            background: black;
+            background: #000000;
             overflow: hidden;
-            font-family: 'Courier New', monospace;
+            font-family: 'Courier New', 'Fira Code', monospace;
             height: 100vh;
             width: 100vw;
+            position: relative;
         }
 
-        canvas {
-            display: block;
+        /* Canvas для матричного дождя (фон) */
+        #matrixCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
             width: 100%;
             height: 100%;
-            /* Сохраняем чёткость пикселей при масштабировании */
+            display: block;
+            z-index: 1;
             image-rendering: crisp-edges;
             image-rendering: pixelated;
         }
 
-        /* Небольшая информационная панель для атмосферы */
-        .info {
+        /* Главная панель-терминал (стилизованный интерфейс) */
+        .hacker-panel {
             position: fixed;
-            bottom: 12px;
-            left: 12px;
-            color: #0f0;
-            background: rgba(0, 0, 0, 0.6);
-            font-family: 'Courier New', monospace;
-            font-size: 12px;
-            padding: 5px 10px;
-            border-radius: 6px;
-            backdrop-filter: blur(4px);
-            pointer-events: none;
-            z-index: 10;
-            letter-spacing: 1px;
-            opacity: 0.7;
-        }
-        
-        .controls-hint {
-            position: fixed;
-            bottom: 12px;
-            right: 12px;
-            color: #0a8;
-            background: rgba(0, 0, 0, 0.5);
+            bottom: 30px;
+            left: 30px;
+            right: 30px;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(12px);
+            border: 1px solid #0f0f2a;
+            border-radius: 16px;
+            padding: 18px 22px;
+            z-index: 20;
             font-family: monospace;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.2);
+            transition: all 0.2s ease;
+            border-top: 2px solid #2aff6e;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #1e8f3e;
+            padding-bottom: 8px;
+            margin-bottom: 18px;
+            font-size: 14px;
+            color: #5eff9e;
+            letter-spacing: 1px;
+        }
+
+        .matrix-badge {
+            background: #0a2f1a;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-weight: bold;
+            color: #aaffcc;
+            font-size: 12px;
+        }
+
+        .tools-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 24px;
+            border-left: 3px solid #2eff7a;
+            padding-left: 18px;
+        }
+
+        .tool-btn {
+            background: #041c0c;
+            border: 1px solid #1faa4a;
+            color: #9effb0;
+            font-family: monospace;
+            font-size: 13px;
+            font-weight: bold;
+            padding: 8px 18px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.15s linear;
+            backdrop-filter: blur(4px);
+            letter-spacing: 1px;
+        }
+
+        .tool-btn:hover {
+            background: #1a5f2e;
+            color: #ffffff;
+            box-shadow: 0 0 8px #1eff6e;
+            border-color: #b3ffcf;
+            transform: scale(0.97);
+        }
+
+        .tool-btn.active {
+            background: #2eff7a;
+            color: #000000;
+            border-color: #ffffff;
+            box-shadow: 0 0 15px #7effa5;
+            text-shadow: none;
+        }
+
+        .console-area {
+            background: #030b05e0;
+            border-radius: 14px;
+            padding: 14px 18px;
+            font-family: monospace;
+            font-size: 15px;
+            color: #b0ffc0;
+            border: 1px solid #2c8c46;
+            height: 150px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            scroll-behavior: smooth;
+        }
+
+        .console-line {
+            font-family: monospace;
+            font-size: 14px;
+            border-left: 2px solid #2aff6e;
+            padding-left: 10px;
+            margin: 2px 0;
+            word-break: break-word;
+            white-space: pre-wrap;
+        }
+
+        .input-line {
+            display: flex;
+            margin-top: 14px;
+            background: #051a0a60;
+            border-radius: 40px;
+            align-items: center;
+            border: 1px solid #2cbc62;
+            padding: 5px 15px;
+        }
+
+        .prompt {
+            color: #32ff8b;
+            font-weight: bold;
+            margin-right: 12px;
+            font-size: 15px;
+        }
+
+        #commandInput {
+            background: transparent;
+            border: none;
+            color: #f0fff0;
+            font-family: monospace;
+            font-size: 15px;
+            flex: 1;
+            outline: none;
+            caret-color: #6eff9e;
+        }
+
+        .help-text {
             font-size: 10px;
-            padding: 4px 8px;
+            color: #3eaa6a;
+            margin-top: 8px;
+            text-align: right;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #052008;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #2eff7a;
             border-radius: 6px;
-            pointer-events: none;
-            z-index: 10;
+        }
+
+        @keyframes blink {
+            0% { opacity: 0.4; }
+            100% { opacity: 1; }
         }
     </style>
 </head>
 <body>
-    <div class="info">MATRIX CODE RAIN // v.1.0</div>
-    <div class="controls-hint">[ клик — смена цветовой гаммы ]</div>
-    
-    <canvas id="matrixCanvas"></canvas>
 
-    <script>
-        (function() {
-            // ---------- НАСТРОЙКИ ----------
-            const SYMBOLS_SET = "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*()_+[]{};:<>?/\\|~`";
-            // Можно добавить больше символов, но классика: кандзи + латиница + цифры
-            const FONT_SIZE = 22;          // px — размер символов
-            const DENSITY = 0.85;          // плотность столбцов (чем выше, тем больше колонок)
-            const MIN_SPEED = 1.2;          // минимальная скорость падения (px/frame)
-            const MAX_SPEED = 4.2;           // максимальная скорость
-            const FADE_ALPHA = 0.045;        // скорость затухания хвоста (чем меньше, тем длиннее след)
-            const BRIGHT_HEAD = true;        // яркая головка символа
-            
-            // Цветовые темы (основной цвет, фон, цвет головы/блик)
-            const THEMES = [
-                { main: "#0f0", bg: "#000000", head: "#afffaf", glow: "#0f8" },      // классический зелёный
-                { main: "#2ef7f7", bg: "#001010", head: "#bfffff", glow: "#0cc" },   // аква / циан
-                { main: "#cf4dff", bg: "#0a0015", head: "#f0b0ff", glow: "#b66eff" }, // фиолетовый неон
-                { main: "#f5b042", bg: "#150e02", head: "#ffe2a4", glow: "#fcb045" }, // янтарный
-                { main: "#3eff9e", bg: "#031a0a", head: "#c0ffd8", glow: "#5eff9e" }  // яркий мятно-зелёный
-            ];
-            
-            let currentThemeIdx = 0;
-            
-            // DOM элементы
-            const canvas = document.getElementById('matrixCanvas');
-            let ctx = canvas.getContext('2d');
-            
-            // Массив столбцов
-            let columns = [];
-            let width = 0, height = 0;
-            let animationId = null;
-            let resizeTimeout = null;
-            
-            // ---------- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ----------
-            function getRandomSymbol() {
-                return SYMBOLS_SET.charAt(Math.floor(Math.random() * SYMBOLS_SET.length));
+<canvas id="matrixCanvas"></canvas>
+
+<div class="hacker-panel">
+    <div class="status-bar">
+        <span>⚡ ROOT://ACCESS_GRANTED</span>
+        <span class="matrix-badge" id="matrixStatusIndicator">🌧️ MATRIX RAIN: ACTIVE</span>
+    </div>
+
+    <div class="tools-grid" id="toolsGrid">
+        <!-- инструменты как в референсе, но акцент на matrix rain -->
+        <button class="tool-btn" data-cmd="matrix">🌌 MATRIX RAIN</button>
+        <button class="tool-btn" data-cmd="clear">🧹 CLEAR CONSOLE</button>
+        <button class="tool-btn" data-cmd="theme">🎨 THEME CYCLE</button>
+        <button class="tool-btn" data-cmd="hack">💀 HACK SIM</button>
+        <button class="tool-btn" data-cmd="info">📟 SYSTEM INFO</button>
+    </div>
+
+    <div class="console-area" id="consoleLog">
+        <div class="console-line">> SYSTEM ONLINE. ROOT ACCESS GRANTED.</div>
+        <div class="console-line">> INIT SECURE PROTOCOLS... [ MATRIX ENGINE v2.0 ]</div>
+        <div class="console-line">> TARGET: GLOBAL DIRECTIVE █</div>
+        <div class="console-line">> 🧬 "MATRIX RAIN" ACTIVE — символы падают как в фильме.</div>
+        <div class="console-line">> 💡 Доступны команды: matrix, clear, theme, hack, info</div>
+    </div>
+
+    <div class="input-line">
+        <span class="prompt">❯❯ $</span>
+        <input type="text" id="commandInput" placeholder="введите команду или нажмите на кнопку..." autocomplete="off">
+    </div>
+    <div class="help-text">[ ENTER: выполнить | MATRIX RAIN включается/выключается кнопкой или командой ]</div>
+</div>
+
+<script>
+    (function() {
+        // --------------------------------------------------------------
+        // 1. MATRIX RAIN ENGINE (как в классическом Matrix Code Rain)
+        // --------------------------------------------------------------
+        const canvas = document.getElementById('matrixCanvas');
+        let ctx = canvas.getContext('2d');
+        let width = 0, height = 0;
+        let animationId = null;
+        let matrixActive = true;     // флаг активности дождя
+        
+        // Символы: японские + латиница + цифры + спецсимволы (для атмосферы)
+        const SYMBOLS = "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*()_+[]{};:<>?/\\|~`";
+        
+        const FONT_SIZE = 24;
+        const MIN_SPEED = 1.1;
+        const MAX_SPEED = 3.9;
+        const FADE_ALPHA = 0.04;      // хвосты
+        const BRIGHT_HEAD = true;
+        
+        // Цветовые темы (как на сайте можно менять)
+        const THEMES = [
+            { main: "#0f0", bg: "#000000", head: "#baff9e", glow: "#2eff7a" },    // классический зелёный
+            { main: "#2ef7f7", bg: "#001010", head: "#caffff", glow: "#0cc" },     // циан
+            { main: "#cf4dff", bg: "#0a0015", head: "#f0b0ff", glow: "#b66eff" },   // фиолетовый
+            { main: "#f5b042", bg: "#150e02", head: "#ffe2a4", glow: "#fcb045" },   // янтарь
+            { main: "#ff5e7e", bg: "#1a0308", head: "#ffb0c0", glow: "#ff5e8e" }    // неон-розовый
+        ];
+        let currentThemeIdx = 0;
+        
+        let columns = [];
+        
+        function randomSymbol() {
+            return SYMBOLS.charAt(Math.floor(Math.random() * SYMBOLS.length));
+        }
+        
+        class RainColumn {
+            constructor(x, yPos, speed, symbolCount) {
+                this.x = x;
+                this.y = yPos;
+                this.speed = speed;
+                this.symbols = [];
+                this.maxLength = symbolCount;
+                this.refreshSymbols();
             }
-            
-            // Генерируем столбец
-            class RainColumn {
-                constructor(x, yPos, speed, symbolCount) {
-                    this.x = x;                     // координата X (пиксель)
-                    this.y = yPos;                  // текущая позиция головы (в пикселях)
-                    this.speed = speed;             // px/frame
-                    this.symbols = [];               // массив символов для текущего кадра (храним символы от головы до хвоста)
-                    this.maxLength = symbolCount;    // максимальная длина хвоста (количество символов)
-                    this.updateSymbols();            // заполняем символами
+            refreshSymbols() {
+                let arr = [];
+                for (let i = 0; i < this.maxLength; i++) arr.push(randomSymbol());
+                this.symbols = arr;
+            }
+            update(canvasHeight) {
+                this.y += this.speed;
+                if (this.y - (this.maxLength * FONT_SIZE) > canvasHeight) {
+                    this.reset(canvasHeight);
                 }
-                
-                updateSymbols() {
-                    // Создаём свежие символы для всей длины хвоста
-                    const newSymbols = [];
-                    for (let i = 0; i < this.maxLength; i++) {
-                        newSymbols.push(getRandomSymbol());
-                    }
-                    this.symbols = newSymbols;
+                if (Math.random() < 0.02) {
+                    let idx = Math.floor(Math.random() * this.symbols.length);
+                    this.symbols[idx] = randomSymbol();
                 }
-                
-                // обновить положение, и при необходимости заменить символы или сбросить столбец
-                update(frameHeight, canvasHeight) {
-                    // двигаем голову вниз
-                    this.y += this.speed;
-                    
-                    // если голова вышла за пределы экрана + полная длина хвоста скрыта, то сбросим колонку наверх
-                    if (this.y - (this.maxLength * FONT_SIZE) > canvasHeight) {
-                        this.reset(canvasHeight);
-                    }
-                    
-                    // иногда обновляем отдельные символы для мерцающего эффекта (каждые ~5 кадров случайно)
-                    if (Math.random() < 0.02) {
-                        const idx = Math.floor(Math.random() * this.symbols.length);
-                        this.symbols[idx] = getRandomSymbol();
-                    }
-                }
-                
-                reset(canvasHeight) {
-                    // перезапуск столбца: появляется сверху со случайной задержкой (y может быть отрицательным)
-                    this.y = -Math.random() * canvasHeight * 0.6 - FONT_SIZE * 2;
-                    // слегка меняем скорость при сбросе, чтобы дождь выглядел органично
-                    this.speed = MIN_SPEED + Math.random() * (MAX_SPEED - MIN_SPEED);
-                    // обновляем все символы
-                    this.updateSymbols();
-                }
-                
-                draw(ctx, theme, isHeadBright) {
-                    const startY = this.y;
-                    const total = this.symbols.length;
-                    
-                    for (let i = 0; i < total; i++) {
-                        const yPos = startY - (i * FONT_SIZE);
-                        // Рисуем только если символ находится в видимой области canvas + чуть выше для плавности
-                        if (yPos > -FONT_SIZE && yPos < height + FONT_SIZE) {
-                            let symbol = this.symbols[i];
-                            let brightness = 1.0;
-                            let color = theme.main;
-                            
-                            // Головка (самый нижний символ, i === 0) ярче
-                            if (i === 0 && isHeadBright) {
-                                color = theme.head;
-                                // добавим свечение
-                                ctx.shadowBlur = 8;
-                                ctx.shadowColor = theme.glow;
-                            } else {
-                                // хвост: градиент затухания от яркого к тёмному (эффект глубины)
-                                const intensity = 1 - (i / total) * 0.85;
-                                if (theme.main === THEMES[0].main) {
-                                    // для зелёного классический оттенок
-                                    const gVal = 100 + Math.floor(155 * intensity);
-                                    color = `rgb(30, ${gVal}, 30)`;
-                                } else {
-                                    // для остальных тем используем прозрачность / полутоновый микс
-                                    // сделаем более мягкий переход
-                                    ctx.shadowBlur = 2;
-                                    ctx.shadowColor = theme.glow;
-                                    color = theme.main;
-                                    ctx.globalAlpha = 0.55 + intensity * 0.45;
-                                }
-                            }
-                            
-                            ctx.font = `${FONT_SIZE}px "Courier New", "Fira Code", monospace`;
+            }
+            reset(canvasHeight) {
+                this.y = -Math.random() * canvasHeight * 0.7 - FONT_SIZE * 3;
+                this.speed = MIN_SPEED + Math.random() * (MAX_SPEED - MIN_SPEED);
+                this.refreshSymbols();
+            }
+            draw(ctx, theme, heightCanvas) {
+                const startY = this.y;
+                for (let i = 0; i < this.symbols.length; i++) {
+                    const yPos = startY - (i * FONT_SIZE);
+                    if (yPos > -FONT_SIZE && yPos < heightCanvas + FONT_SIZE) {
+                        let color = theme.main;
+                        ctx.font = `${FONT_SIZE}px "Courier New", monospace`;
+                        if (i === 0 && BRIGHT_HEAD) {
+                            color = theme.head;
+                            ctx.shadowBlur = 8;
+                            ctx.shadowColor = theme.glow;
                             ctx.fillStyle = color;
-                            if (i !== 0) ctx.globalAlpha = Math.max(0.4, 1 - (i / total) * 0.7);
-                            else ctx.globalAlpha = 1;
-                            
-                            ctx.fillText(symbol, this.x, yPos);
-                            
-                            // сброс тени и альфа
-                            ctx.shadowBlur = 0;
-                            ctx.globalAlpha = 1.0;
+                            ctx.globalAlpha = 1;
+                        } else {
+                            let intensity = 1 - (i / this.symbols.length) * 0.8;
+                            ctx.globalAlpha = 0.45 + intensity * 0.45;
+                            ctx.fillStyle = theme.main;
+                            ctx.shadowBlur = 2;
+                            ctx.shadowColor = theme.glow;
                         }
+                        ctx.fillText(this.symbols[i], this.x, yPos);
+                        ctx.shadowBlur = 0;
                     }
                 }
+                ctx.globalAlpha = 1;
             }
-            
-            // Инициализация столбцов при изменении размера экрана
-            function initRain() {
-                // Определяем количество столбцов исходя из ширины и плотности
-                const colCount = Math.max(28, Math.floor(width / (FONT_SIZE * DENSITY)));
-                const newColumns = [];
-                
-                for (let i = 0; i < colCount; i++) {
-                    // равномерное распределение по ширине с небольшим случайным смещением
-                    const x = i * (width / colCount) + (Math.random() * FONT_SIZE * 0.6);
-                    // начальная позиция Y случайная (отрицательная, выше экрана или вверху)
-                    const startY = -Math.random() * height * 0.8;
-                    // скорость
-                    const speed = MIN_SPEED + Math.random() * (MAX_SPEED - MIN_SPEED);
-                    // длина хвоста (количество символов) – от 8 до 22 в зависимости от высоты экрана
-                    const maxLen = Math.floor(10 + (height / FONT_SIZE) * 0.35) + Math.floor(Math.random() * 8);
-                    const column = new RainColumn(x, startY, speed, maxLen);
-                    newColumns.push(column);
-                }
-                
-                columns = newColumns;
+        }
+        
+        function initMatrixRain() {
+            if (!ctx) return;
+            const colCount = Math.max(35, Math.floor(width / (FONT_SIZE * 0.85)));
+            const newCols = [];
+            for (let i = 0; i < colCount; i++) {
+                const x = i * (width / colCount) + (Math.random() * FONT_SIZE * 0.7);
+                const startY = -Math.random() * height * 0.9;
+                const speed = MIN_SPEED + Math.random() * (MAX_SPEED - MIN_SPEED);
+                const maxLen = Math.floor(10 + (height / FONT_SIZE) * 0.4) + Math.floor(Math.random() * 9);
+                newCols.push(new RainColumn(x, startY, speed, maxLen));
             }
-            
-            // Обновление позиций всех столбцов
-            function updateRain() {
-                for (let col of columns) {
-                    col.update(FONT_SIZE, height);
-                }
-            }
-            
-            // Отрисовка кадра с затуханием (эффект persistence)
-            function draw() {
-                if (!ctx) return;
-                
-                // Прозрачная заливка для создания "хвостов" (эффект послесвечения)
-                ctx.globalCompositeOperation = 'source-over';
-                ctx.fillStyle = `rgba(0, 0, 0, ${FADE_ALPHA})`;
+            columns = newCols;
+        }
+        
+        function updateRain() {
+            if (!matrixActive) return;
+            for (let col of columns) col.update(height);
+        }
+        
+        function drawRain() {
+            if (!ctx || !matrixActive) return;
+            // затухание
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.fillStyle = `rgba(0, 0, 0, ${FADE_ALPHA})`;
+            ctx.fillRect(0, 0, width, height);
+            ctx.globalCompositeOperation = 'lighter';
+            const theme = THEMES[currentThemeIdx];
+            for (let col of columns) col.draw(ctx, theme, height);
+            ctx.globalCompositeOperation = 'source-over';
+        }
+        
+        // если матрица выключена — затемняем полностью и рисуем черный фон
+        function handleMatrixBackground() {
+            if (!ctx) return;
+            if (!matrixActive) {
+                ctx.fillStyle = '#000000';
                 ctx.fillRect(0, 0, width, height);
-                
-                // Режим смешивания для ярких символов
-                ctx.globalCompositeOperation = 'lighter';
-                
-                const currentTheme = THEMES[currentThemeIdx];
-                
-                // Рисуем каждый столбец
-                for (let col of columns) {
-                    col.draw(ctx, currentTheme, BRIGHT_HEAD);
-                }
-                
-                // Дополнительно: лёгкая вертикальная размывка для атмосферы не нужна, 
-                // но можно добавить случайные "искры" (редкие одиночные символы)
-                if (Math.random() < 0.08) {
-                    const sparkX = Math.random() * width;
-                    const sparkY = Math.random() * height;
-                    ctx.font = `${FONT_SIZE - 2}px monospace`;
-                    ctx.fillStyle = currentTheme.head;
-                    ctx.shadowBlur = 10;
-                    ctx.shadowColor = currentTheme.glow;
-                    ctx.globalAlpha = 0.7;
-                    ctx.fillText(getRandomSymbol(), sparkX, sparkY);
-                    ctx.shadowBlur = 0;
-                    ctx.globalAlpha = 1;
-                }
-                
-                // Восстанавливаем композит
-                ctx.globalCompositeOperation = 'source-over';
-            }
-            
-            // Анимационный цикл
-            function animate() {
-                updateRain();
-                draw();
-                animationId = requestAnimationFrame(animate);
-            }
-            
-            // Обработчик изменения размера окна (адаптивность)
-            function resizeCanvas() {
-                width = window.innerWidth;
-                height = window.innerHeight;
-                canvas.width = width;
-                canvas.height = height;
-                
-                if (ctx) {
-                    // Сброс настроек контекста
-                    ctx.font = `${FONT_SIZE}px "Courier New", monospace`;
-                    ctx.textBaseline = "top";
-                    ctx.shadowBlur = 0;
-                    ctx.globalAlpha = 1;
-                }
-                
-                // Пересоздаём столбцы с новыми размерами
-                initRain();
-            }
-            
-            // Плавный ресайз с задержкой, чтобы не пересоздавать каждый пиксель
-            function handleResize() {
-                clearTimeout(resizeTimeout);
-                resizeTimeout = setTimeout(() => {
-                    resizeCanvas();
-                }, 100);
-            }
-            
-            // Смена цветовой схемы по клику
-            function cycleTheme() {
-                currentThemeIdx = (currentThemeIdx + 1) % THEMES.length;
-                // Опционально: маленькая вспышка или эффект
-                if (ctx) {
-                    ctx.fillStyle = THEMES[currentThemeIdx].bg;
-                    ctx.fillRect(0, 0, width, height);
-                }
-                // Можно дополнительно обновить фон в draw, но фон и так полупрозрачный — смена цвета произойдёт мгновенно
-            }
-            
-            // Запуск и обработка событий
-            function startRain() {
-                resizeCanvas();
-                animate();
-                window.addEventListener('resize', handleResize);
-                canvas.addEventListener('click', () => {
-                    cycleTheme();
-                });
-                // Доп. поддержка touch для мобильных
-                canvas.addEventListener('touchstart', (e) => {
-                    e.preventDefault();
-                    cycleTheme();
-                });
-            }
-            
-            // Если страница видима — запускаем. Если нет, подождём (но обычно всё ок)
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', startRain);
             } else {
-                startRain();
+                // ничего не делаем, drawRain сам нарисует с затуханием
             }
+        }
+        
+        function animateMatrix() {
+            if (!matrixActive) {
+                handleMatrixBackground();
+            } else {
+                updateRain();
+                drawRain();
+            }
+            animationId = requestAnimationFrame(animateMatrix);
+        }
+        
+        function resizeCanvas() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+            if (ctx) {
+                ctx.font = `${FONT_SIZE}px monospace`;
+                ctx.textBaseline = "top";
+            }
+            if (matrixActive) initMatrixRain();
+            else {
+                // просто чёрный фон
+                if(ctx) ctx.fillStyle = '#000000', ctx.fillRect(0,0,width,height);
+            }
+        }
+        
+        function toggleMatrix(forceState) {
+            if (forceState !== undefined) matrixActive = forceState;
+            else matrixActive = !matrixActive;
             
-            // Очистка при выгрузке (опционально)
-            window.addEventListener('beforeunload', () => {
-                if (animationId) {
-                    cancelAnimationFrame(animationId);
+            const indicator = document.getElementById('matrixStatusIndicator');
+            if (matrixActive) {
+                indicator.innerHTML = "🌧️ MATRIX RAIN: ACTIVE";
+                indicator.style.color = "#aaffcc";
+                initMatrixRain();
+                // очистка фона одним кадром
+                if(ctx) ctx.fillStyle = '#000000', ctx.fillRect(0,0,width,height);
+            } else {
+                indicator.innerHTML = "⛔ MATRIX RAIN: OFF";
+                indicator.style.color = "#aa8888";
+                if(ctx) {
+                    ctx.fillStyle = '#000000';
+                    ctx.fillRect(0,0,width,height);
                 }
-                window.removeEventListener('resize', handleResize);
+            }
+            addConsoleLine(`[SYSTEM] Matrix rain ${matrixActive ? "активирован" : "деактивирован"}.`);
+        }
+        
+        function cycleTheme() {
+            currentThemeIdx = (currentThemeIdx + 1) % THEMES.length;
+            addConsoleLine(`[THEME] Цветовая схема изменена на ${currentThemeIdx+1}. (${THEMES[currentThemeIdx].main})`);
+        }
+        
+        // ----- консоль и интерфейс как в примере Hackertyper -----
+        const consoleDiv = document.getElementById('consoleLog');
+        const commandInput = document.getElementById('commandInput');
+        
+        function addConsoleLine(text) {
+            const line = document.createElement('div');
+            line.className = 'console-line';
+            line.innerHTML = `> ${text}`;
+            consoleDiv.appendChild(line);
+            line.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        
+        function clearConsole() {
+            while (consoleDiv.children.length > 0) {
+                consoleDiv.removeChild(consoleDiv.firstChild);
+            }
+            addConsoleLine("Консоль очищена. Сеанс защищён.");
+        }
+        
+        function hackSimulation() {
+            const msgs = [
+                "Взлом защищённого узла...", "Обход файрвола...", "Декодирование SSL трафика...",
+                "Доступ к защищённому каналу GRANTED", "Извлечение хэшей...", "ROOT-доступ получен",
+                "Matrix протокол стабилизирован", "Инъекция шелл-кода..."
+            ];
+            let i = 0;
+            const interval = setInterval(() => {
+                if (i < msgs.length) {
+                    addConsoleLine(`[HACK] ${msgs[i]}`);
+                    i++;
+                } else {
+                    clearInterval(interval);
+                    addConsoleLine("[✔] Симуляция завершена. Уровень угрозы: НИЗКИЙ.");
+                }
+            }, 400);
+        }
+        
+        function systemInfo() {
+            addConsoleLine(`OS: HACKER_TERMINAL // MATRIX_RAIN v2.0`);
+            addConsoleLine(`Экран: ${width}x${height} | Символов в наборе: ${SYMBOLS.length}`);
+            addConsoleLine(`Цветовая тема: ${THEMES[currentThemeIdx].main} | FPS стабильный`);
+            addConsoleLine(`Matrix Rain: ${matrixActive ? "ВКЛ" : "ВЫКЛ"} | Нажмите "MATRIX RAIN" для переключения`);
+        }
+        
+        function processCommand(cmd) {
+            const lower = cmd.trim().toLowerCase();
+            if (lower === "matrix") {
+                toggleMatrix();
+            } else if (lower === "clear") {
+                clearConsole();
+            } else if (lower === "theme") {
+                cycleTheme();
+            } else if (lower === "hack") {
+                hackSimulation();
+            } else if (lower === "info") {
+                systemInfo();
+            } else if (lower === "help") {
+                addConsoleLine("Доступные команды: matrix, clear, theme, hack, info");
+            } else if (lower !== "") {
+                addConsoleLine(`Неизвестная команда: "${cmd}". Введите "help" для списка.`);
+            }
+        }
+        
+        // инициализация кнопок
+        function bindButtons() {
+            const btns = document.querySelectorAll('.tool-btn');
+            btns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const cmd = btn.getAttribute('data-cmd');
+                    if (cmd === 'matrix') toggleMatrix();
+                    else if (cmd === 'clear') clearConsole();
+                    else if (cmd === 'theme') cycleTheme();
+                    else if (cmd === 'hack') hackSimulation();
+                    else if (cmd === 'info') systemInfo();
+                    else addConsoleLine(`[кнопка] ${cmd} — действие не определено.`);
+                });
             });
-        })();
-    </script>
+        }
+        
+        // запуск матрицы и анимации
+        function start() {
+            ctx = canvas.getContext('2d');
+            resizeCanvas();
+            initMatrixRain();
+            animateMatrix();
+            bindButtons();
+            
+            window.addEventListener('resize', () => {
+                setTimeout(() => {
+                    resizeCanvas();
+                    if(matrixActive) initMatrixRain();
+                }, 80);
+            });
+            
+            commandInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    const val = commandInput.value;
+                    if (val.trim().length > 0) {
+                        processCommand(val);
+                    }
+                    commandInput.value = '';
+                }
+            });
+            
+            // дополнительный клик по фону — не мешает
+            addConsoleLine("> Интерфейс готов. Используйте команды или кнопки. MATRIX RAIN переключается.");
+        }
+        
+        start();
+    })();
+</script>
 </body>
 </html>
