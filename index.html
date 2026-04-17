@@ -3,523 +3,598 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Hacker Matrix Rain | Neo-Interactive Console</title>
+    <title>МАТРИЦА: КОДОВЫЙ ДОЖДЬ | РЕДКИЙ РЕЖИМ</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            user-select: none; /* делаем интерфейс более "хакерским", но текст консоли можно копировать */
+            user-select: none;
         }
 
         body {
             background: #000000;
-            overflow: hidden;
-            font-family: 'Courier New', 'Fira Code', monospace;
-            height: 100vh;
-            width: 100vw;
-            position: relative;
-        }
-
-        /* Canvas для матричного дождя (фон) */
-        #matrixCanvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            display: block;
-            z-index: 1;
-            image-rendering: crisp-edges;
-            image-rendering: pixelated;
-        }
-
-        /* Главная панель-терминал (стилизованный интерфейс) */
-        .hacker-panel {
-            position: fixed;
-            bottom: 30px;
-            left: 30px;
-            right: 30px;
-            background: rgba(0, 0, 0, 0.78);
-            backdrop-filter: blur(12px);
-            border: 1px solid #0f0f2a;
-            border-radius: 16px;
-            padding: 18px 22px;
-            z-index: 20;
-            font-family: monospace;
-            box-shadow: 0 0 20px rgba(0, 255, 0, 0.2);
-            transition: all 0.2s ease;
-            border-top: 2px solid #2aff6e;
-        }
-
-        .status-bar {
+            min-height: 100vh;
             display: flex;
-            justify-content: space-between;
-            border-bottom: 1px solid #1e8f3e;
-            padding-bottom: 8px;
-            margin-bottom: 18px;
-            font-size: 14px;
-            color: #5eff9e;
-            letter-spacing: 1px;
-        }
-
-        .matrix-badge {
-            background: #0a2f1a;
-            padding: 4px 12px;
-            border-radius: 40px;
-            font-weight: bold;
-            color: #aaffcc;
-            font-size: 12px;
-        }
-
-        .tools-grid {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 14px;
-            margin-bottom: 24px;
-            border-left: 3px solid #2eff7a;
-            padding-left: 18px;
-        }
-
-        .tool-btn {
-            background: #041c0c;
-            border: 1px solid #1faa4a;
-            color: #9effb0;
-            font-family: monospace;
-            font-size: 13px;
-            font-weight: bold;
-            padding: 8px 18px;
-            border-radius: 40px;
-            cursor: pointer;
-            transition: 0.15s linear;
-            backdrop-filter: blur(4px);
-            letter-spacing: 1px;
-        }
-
-        .tool-btn:hover {
-            background: #1a5f2e;
-            color: #ffffff;
-            box-shadow: 0 0 8px #1eff6e;
-            border-color: #b3ffcf;
-            transform: scale(0.97);
-        }
-
-        .tool-btn.active {
-            background: #2eff7a;
-            color: #000000;
-            border-color: #ffffff;
-            box-shadow: 0 0 15px #7effa5;
-            text-shadow: none;
-        }
-
-        .console-area {
-            background: #030b05e0;
-            border-radius: 14px;
-            padding: 14px 18px;
-            font-family: monospace;
-            font-size: 15px;
-            color: #b0ffc0;
-            border: 1px solid #2c8c46;
-            height: 150px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            scroll-behavior: smooth;
-        }
-
-        .console-line {
-            font-family: monospace;
-            font-size: 14px;
-            border-left: 2px solid #2aff6e;
-            padding-left: 10px;
-            margin: 2px 0;
-            word-break: break-word;
-            white-space: pre-wrap;
-        }
-
-        .input-line {
-            display: flex;
-            margin-top: 14px;
-            background: #051a0a60;
-            border-radius: 40px;
+            justify-content: center;
             align-items: center;
-            border: 1px solid #2cbc62;
-            padding: 5px 15px;
+            font-family: 'Courier New', 'Fira Code', 'Monaco', monospace;
+            overflow: hidden;
         }
 
-        .prompt {
-            color: #32ff8b;
-            font-weight: bold;
-            margin-right: 12px;
-            font-size: 15px;
-        }
-
-        #commandInput {
-            background: transparent;
-            border: none;
-            color: #f0fff0;
-            font-family: monospace;
-            font-size: 15px;
-            flex: 1;
-            outline: none;
-            caret-color: #6eff9e;
-        }
-
-        .help-text {
-            font-size: 10px;
-            color: #3eaa6a;
-            margin-top: 8px;
-            text-align: right;
-        }
-
-        ::-webkit-scrollbar {
-            width: 6px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: #052008;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: #2eff7a;
+        canvas {
+            display: block;
+            box-shadow: 0 0 25px rgba(0, 255, 0, 0.4);
             border-radius: 6px;
+            cursor: pointer;
+            background: #000;
         }
 
-        @keyframes blink {
-            0% { opacity: 0.4; }
-            100% { opacity: 1; }
+        @media (min-width: 1000px) {
+            canvas {
+                width: 1000px;
+                height: 1000px;
+            }
+        }
+
+        @media (max-width: 999px) {
+            canvas {
+                width: 98vw;
+                height: 98vw;
+            }
+        }
+
+        .info {
+            position: fixed;
+            bottom: 12px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-family: monospace;
+            font-size: 11px;
+            color: #6f6;
+            background: #000000aa;
+            padding: 5px;
+            pointer-events: none;
+            z-index: 10;
+            backdrop-filter: blur(3px);
+            letter-spacing: 1px;
+        }
+        
+        .badge {
+            position: fixed;
+            top: 12px;
+            right: 16px;
+            font-family: monospace;
+            font-size: 10px;
+            color: #8f8;
+            background: #000000aa;
+            padding: 3px 8px;
+            border-radius: 20px;
+            pointer-events: none;
+            z-index: 10;
+            white-space: pre;
+        }
+
+        /* Панель управления */
+        .controls {
+            position: fixed;
+            bottom: 55px;
+            left: 15px;
+            background: #0a0f0acc;
+            backdrop-filter: blur(5px);
+            padding: 8px 14px;
+            border-radius: 24px;
+            z-index: 20;
+            color: #0f0;
+            font-size: 12px;
+            font-family: monospace;
+            border: 1px solid #2f6a2f;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            pointer-events: auto;
+        }
+        
+        .controls label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        
+        .controls input {
+            background: #1a2a1a;
+            border: 1px solid #0f0;
+            border-radius: 12px;
+            cursor: pointer;
+            accent-color: #0f0;
+        }
+        
+        .controls span {
+            color: #8f8;
+        }
+        
+        .stats {
+            position: fixed;
+            top: 55px;
+            left: 15px;
+            background: #0a0f0acc;
+            backdrop-filter: blur(4px);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-family: monospace;
+            color: #8f8;
+            z-index: 20;
+            pointer-events: none;
+            border: 1px solid #2a4a2a;
+        }
+        
+        @media (max-width: 700px) {
+            .controls { font-size: 9px; padding: 5px 10px; bottom: 45px; left: 8px; }
+            .stats { font-size: 9px; top: 45px; left: 8px; }
+            .badge { font-size: 8px; top: 8px; right: 8px; }
+            .info { font-size: 8px; bottom: 8px; }
         }
     </style>
 </head>
 <body>
-
-<canvas id="matrixCanvas"></canvas>
-
-<div class="hacker-panel">
-    <div class="status-bar">
-        <span>⚡ ROOT://ACCESS_GRANTED</span>
-        <span class="matrix-badge" id="matrixStatusIndicator">🌧️ MATRIX RAIN: ACTIVE</span>
-    </div>
-
-    <div class="tools-grid" id="toolsGrid">
-        <!-- инструменты как в референсе, но акцент на matrix rain -->
-        <button class="tool-btn" data-cmd="matrix">🌌 MATRIX RAIN</button>
-        <button class="tool-btn" data-cmd="clear">🧹 CLEAR CONSOLE</button>
-        <button class="tool-btn" data-cmd="theme">🎨 THEME CYCLE</button>
-        <button class="tool-btn" data-cmd="hack">💀 HACK SIM</button>
-        <button class="tool-btn" data-cmd="info">📟 SYSTEM INFO</button>
-    </div>
-
-    <div class="console-area" id="consoleLog">
-        <div class="console-line">> SYSTEM ONLINE. ROOT ACCESS GRANTED.</div>
-        <div class="console-line">> INIT SECURE PROTOCOLS... [ MATRIX ENGINE v2.0 ]</div>
-        <div class="console-line">> TARGET: GLOBAL DIRECTIVE █</div>
-        <div class="console-line">> 🧬 "MATRIX RAIN" ACTIVE — символы падают как в фильме.</div>
-        <div class="console-line">> 💡 Доступны команды: matrix, clear, theme, hack, info</div>
-    </div>
-
-    <div class="input-line">
-        <span class="prompt">❯❯ $</span>
-        <input type="text" id="commandInput" placeholder="введите команду или нажмите на кнопку..." autocomplete="off">
-    </div>
-    <div class="help-text">[ ENTER: выполнить | MATRIX RAIN включается/выключается кнопкой или командой ]</div>
+<canvas id="matrixCanvas" width="1000" height="1000"></canvas>
+<div class="info">┌─ ─┐  # 2 %87 hfpf fh f e e w o i l l  "- =  d e &8 () %3!! @# $% &&& HHkx+  │ РЕДКИЙ КОДОВЫЙ ДОЖДЬ │</div>
+<div class="badge">⧩ БЕЗ СПАМА | КЛИКНИ ПО ЭКРАНУ ⧩</div>
+<div class="controls">
+    <label>🌧️ Плотность <input type="range" id="densitySlider" min="0.4" max="1.8" step="0.01" value="1.0"></label>
+    <label>⚡ Скорость <input type="range" id="speedSlider" min="0.5" max="2.2" step="0.01" value="1.0"></label>
+    <label><span id="dropCounter">💧 0</span></label>
 </div>
+<div class="stats" id="statsPanel">🌀 МАТРИЦА • РЕЖИМ: РЕДКИЙ</div>
 
 <script>
     (function() {
-        // --------------------------------------------------------------
-        // 1. MATRIX RAIN ENGINE (как в классическом Matrix Code Rain)
-        // --------------------------------------------------------------
         const canvas = document.getElementById('matrixCanvas');
-        let ctx = canvas.getContext('2d');
-        let width = 0, height = 0;
-        let animationId = null;
-        let matrixActive = true;     // флаг активности дождя
+        const ctx = canvas.getContext('2d');
         
-        // Символы: японские + латиница + цифры + спецсимволы (для атмосферы)
-        const SYMBOLS = "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*()_+[]{};:<>?/\\|~`";
+        canvas.width = 1000;
+        canvas.height = 1000;
         
-        const FONT_SIZE = 24;
-        const MIN_SPEED = 1.1;
-        const MAX_SPEED = 3.9;
-        const FADE_ALPHA = 0.04;      // хвосты
-        const BRIGHT_HEAD = true;
-        
-        // Цветовые темы (как на сайте можно менять)
-        const THEMES = [
-            { main: "#0f0", bg: "#000000", head: "#baff9e", glow: "#2eff7a" },    // классический зелёный
-            { main: "#2ef7f7", bg: "#001010", head: "#caffff", glow: "#0cc" },     // циан
-            { main: "#cf4dff", bg: "#0a0015", head: "#f0b0ff", glow: "#b66eff" },   // фиолетовый
-            { main: "#f5b042", bg: "#150e02", head: "#ffe2a4", glow: "#fcb045" },   // янтарь
-            { main: "#ff5e7e", bg: "#1a0308", head: "#ffb0c0", glow: "#ff5e8e" }    // неон-розовый
+        // --------------------------------------------------------------
+        // ХАОТИЧНЫЕ СИМВОЛЫ КАК В ПРИМЕРЕ
+        // --------------------------------------------------------------
+        const chaoticSymbols = [
+            '#', '2', '%', '8', '7', ' ', 'h', 'f', 'p', 'f', 'f', 'h', 'f', 'e', 'e', 'w', 'o', 'i', 'l', 'l', 
+            '"', '-', '=', ' ', ' ', ' ', 'd', 'e', '&', '8', '(', ')', '%', '3', '!', '!', '@', '#', '$', '%', 
+            '&', '&', '&', ' ', 'H', 'H', 'k', 'x', '+', ' ', ' ', ' ', '~', '`', '|', '/', '\\', '[', ']', '{', '}',
+            '<', '>', '?', '*', '^', '%', '#', '@', '!', '~', '`', ':', ';', "'", '"', ',', '.', '_', '-', '+', '=',
+            '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J',
+            'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', 'a', 'b', 'c', 'd',
+            'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x',
+            'y', 'z', 'ф', 'ц', 'ч', 'ш', 'щ', 'ъ', 'ы', 'ь', 'э', 'ю', 'я', 'ё', '▲', '▼', '◀', '▶', '◆', '◇',
+            '⌘', '⌥', '⇧', '⌫', '⎋', '⏎', '␛', '░', '▒', '▓', '█', '▄', '▀', '■', '□', '▪', '▫', '▬', '▭', '▮',
+            '₽', '$', '€', '¥', '¢', '£', '§', '©', '®', '™', '°', '±', 'µ', '¶', '·', '¸', '¹', 'º', '»', '¼',
+            '½', '¾', '¿', '×', '÷', '¬', '†', '‡', '•', '…', '‰', '′', '″', '‹', '›', '‼', '‽', '⁇', '⁈', '⁉'
         ];
-        let currentThemeIdx = 0;
+        
+        const glitchTokens = [
+            "# 2 %87", "hfpf", "fh f e e", "w o i l l", '"- =', 'd e &8', '() %3!!', '@# $%', '&&&', 'HHkx+',
+            "%87", "hfpf fh", "e e w", "o i l l", '"- =', "&8()", "%3!!", "@#$%", "&&& HH", "kx+", "⧩⁇⌇"
+        ];
+        
+        function getChaoticChar() {
+            if(Math.random() < 0.16) {
+                let token = glitchTokens[Math.floor(Math.random() * glitchTokens.length)];
+                return token;
+            } else {
+                return chaoticSymbols[Math.floor(Math.random() * chaoticSymbols.length)];
+            }
+        }
+        
+        // ----------------------------------------------
+        // ПАРАМЕТРЫ — РЕДКИЙ ДОЖДЬ (БЕЗ СПАМА)
+        // ----------------------------------------------
+        const CHAR_SIZE = 16;
+        const COLUMN_WIDTH = 18;
+        const COLUMNS = Math.floor(canvas.width / COLUMN_WIDTH) + 2;
+        
+        // Глобальный счётчик кадров для синхронизации спавна
+        let globalFrame = 0;
+        let globalSpeedFactor = 1.0;
+        let globalDensityFactor = 1.0;
+        
+        // Элементы управления
+        const densitySlider = document.getElementById('densitySlider');
+        const speedSlider = document.getElementById('speedSlider');
+        const dropCounterSpan = document.getElementById('dropCounter');
+        
+        class RareRainColumn {
+            constructor(index) {
+                this.index = index;
+                this.x = index * COLUMN_WIDTH + COLUMN_WIDTH/2;
+                this.drops = [];
+                // базовые значения
+                this.baseSpeed = 0.8 + Math.random() * 1.1;
+                this.baseSpawnChance = 0.03 + Math.random() * 0.05;
+                this.speed = this.baseSpeed;
+                this.spawnChance = this.baseSpawnChance;
+                this.maxLength = 3 + Math.floor(Math.random() * 7);
+                this.mutationRate = 0.018;
+                this.lastSpawnFrame = -Math.floor(Math.random() * 80);
+                this.originalSpawnChance = this.spawnChance;
+                
+                // начальные капли (0-1, чтобы не было пусто, но и не спам)
+                let initCount = Math.random() < 0.4 ? 1 : 0;
+                for(let i=0; i<initCount; i++) {
+                    this.drops.push({
+                        y: -i * 28 - Math.random() * 45,
+                        char: getChaoticChar(),
+                        brightness: 1.0 - i * 0.12
+                    });
+                }
+                this.updateBrightness();
+            }
+            
+            updateBrightness() {
+                this.drops.sort((a,b) => a.y - b.y);
+                let len = this.drops.length;
+                for(let i=0; i<len; i++) {
+                    let bright = 1.0 - (i / (len + 1)) * 0.82;
+                    if(i === 0) bright = 1.0;
+                    else if(i === 1) bright = 0.91;
+                    bright = Math.max(0.2, Math.min(1.0, bright));
+                    this.drops[i].brightness = bright;
+                }
+            }
+            
+            update(currentFrame, densityFactor, speedFactor) {
+                // применяем глобальные множители скорости
+                let appliedSpeed = this.baseSpeed * speedFactor;
+                this.speed = Math.min(3.2, appliedSpeed);
+                
+                // движение вниз
+                for(let i=0; i<this.drops.length; i++) {
+                    this.drops[i].y += this.speed;
+                }
+                // удаление ушедших
+                this.drops = this.drops.filter(d => d.y < canvas.height + 70);
+                
+                // ---- СПАВН НОВЫХ КАПЕЛЬ (РЕДКО) ----
+                let framesSinceLastSpawn = currentFrame - this.lastSpawnFrame;
+                let canSpawn = (this.drops.length === 0) || 
+                               (this.drops.length < this.maxLength && framesSinceLastSpawn > 38);
+                
+                // применяем множитель плотности к spawnChance, но не выше лимита
+                let effectiveSpawn = Math.min(0.13, this.baseSpawnChance * densityFactor);
+                
+                if (Math.random() < effectiveSpawn && canSpawn && framesSinceLastSpawn > 30) {
+                    let newY = -18 - Math.random() * 38;
+                    let newChar = getChaoticChar();
+                    this.drops.unshift({
+                        y: newY,
+                        char: newChar,
+                        brightness: 1.0
+                    });
+                    this.lastSpawnFrame = currentFrame;
+                    this.updateBrightness();
+                }
+                
+                // ИЗМЕНЕНИЕ СИМВОЛОВ — редко
+                if(Math.random() < this.mutationRate && this.drops.length > 0) {
+                    let idx = Math.floor(Math.random() * this.drops.length);
+                    if(this.drops[idx]) {
+                        this.drops[idx].char = getChaoticChar();
+                    }
+                }
+                
+                // Удлинение цепочек — очень редко
+                if(this.drops.length > 0 && this.drops.length < this.maxLength && Math.random() < 0.018) {
+                    let last = this.drops[this.drops.length-1];
+                    if(last.y + 22 < canvas.height + 40) {
+                        this.drops.push({
+                            y: last.y + 19,
+                            char: getChaoticChar(),
+                            brightness: 0.4
+                        });
+                        this.updateBrightness();
+                    }
+                }
+                
+                this.updateBrightness();
+            }
+            
+            draw(ctx, fontSize) {
+                for(let drop of this.drops) {
+                    let yPos = drop.y;
+                    if(yPos + fontSize < -10 || yPos > canvas.height + fontSize) continue;
+                    
+                    let bright = drop.brightness;
+                    
+                    if(bright > 0.85) {
+                        ctx.fillStyle = `rgba(220, 255, 140, ${0.96})`;
+                        ctx.shadowBlur = 11;
+                        ctx.shadowColor = `#6f6`;
+                    } else if(bright > 0.6) {
+                        ctx.fillStyle = `rgba(70, 255, 70, ${0.88})`;
+                        ctx.shadowBlur = 7;
+                        ctx.shadowColor = `#2f2`;
+                    } else {
+                        ctx.fillStyle = `rgba(30, 200, 30, ${0.65 + bright*0.2})`;
+                        ctx.shadowBlur = 3;
+                        ctx.shadowColor = `#0a0`;
+                    }
+                    
+                    if(drop.char && drop.char.length > 2) {
+                        ctx.font = `500 ${fontSize - 3}px 'Courier New', monospace`;
+                    } else {
+                        ctx.font = `600 ${fontSize}px 'Courier New', monospace`;
+                    }
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.fillText(drop.char, this.x, yPos);
+                }
+                ctx.shadowBlur = 0;
+            }
+        }
         
         let columns = [];
         
-        function randomSymbol() {
-            return SYMBOLS.charAt(Math.floor(Math.random() * SYMBOLS.length));
-        }
-        
-        class RainColumn {
-            constructor(x, yPos, speed, symbolCount) {
-                this.x = x;
-                this.y = yPos;
-                this.speed = speed;
-                this.symbols = [];
-                this.maxLength = symbolCount;
-                this.refreshSymbols();
-            }
-            refreshSymbols() {
-                let arr = [];
-                for (let i = 0; i < this.maxLength; i++) arr.push(randomSymbol());
-                this.symbols = arr;
-            }
-            update(canvasHeight) {
-                this.y += this.speed;
-                if (this.y - (this.maxLength * FONT_SIZE) > canvasHeight) {
-                    this.reset(canvasHeight);
-                }
-                if (Math.random() < 0.02) {
-                    let idx = Math.floor(Math.random() * this.symbols.length);
-                    this.symbols[idx] = randomSymbol();
-                }
-            }
-            reset(canvasHeight) {
-                this.y = -Math.random() * canvasHeight * 0.7 - FONT_SIZE * 3;
-                this.speed = MIN_SPEED + Math.random() * (MAX_SPEED - MIN_SPEED);
-                this.refreshSymbols();
-            }
-            draw(ctx, theme, heightCanvas) {
-                const startY = this.y;
-                for (let i = 0; i < this.symbols.length; i++) {
-                    const yPos = startY - (i * FONT_SIZE);
-                    if (yPos > -FONT_SIZE && yPos < heightCanvas + FONT_SIZE) {
-                        let color = theme.main;
-                        ctx.font = `${FONT_SIZE}px "Courier New", monospace`;
-                        if (i === 0 && BRIGHT_HEAD) {
-                            color = theme.head;
-                            ctx.shadowBlur = 8;
-                            ctx.shadowColor = theme.glow;
-                            ctx.fillStyle = color;
-                            ctx.globalAlpha = 1;
-                        } else {
-                            let intensity = 1 - (i / this.symbols.length) * 0.8;
-                            ctx.globalAlpha = 0.45 + intensity * 0.45;
-                            ctx.fillStyle = theme.main;
-                            ctx.shadowBlur = 2;
-                            ctx.shadowColor = theme.glow;
-                        }
-                        ctx.fillText(this.symbols[i], this.x, yPos);
-                        ctx.shadowBlur = 0;
-                    }
-                }
-                ctx.globalAlpha = 1;
-            }
-        }
-        
-        function initMatrixRain() {
-            if (!ctx) return;
-            const colCount = Math.max(35, Math.floor(width / (FONT_SIZE * 0.85)));
-            const newCols = [];
-            for (let i = 0; i < colCount; i++) {
-                const x = i * (width / colCount) + (Math.random() * FONT_SIZE * 0.7);
-                const startY = -Math.random() * height * 0.9;
-                const speed = MIN_SPEED + Math.random() * (MAX_SPEED - MIN_SPEED);
-                const maxLen = Math.floor(10 + (height / FONT_SIZE) * 0.4) + Math.floor(Math.random() * 9);
-                newCols.push(new RainColumn(x, startY, speed, maxLen));
-            }
-            columns = newCols;
-        }
-        
-        function updateRain() {
-            if (!matrixActive) return;
-            for (let col of columns) col.update(height);
-        }
-        
-        function drawRain() {
-            if (!ctx || !matrixActive) return;
-            // затухание
-            ctx.globalCompositeOperation = 'source-over';
-            ctx.fillStyle = `rgba(0, 0, 0, ${FADE_ALPHA})`;
-            ctx.fillRect(0, 0, width, height);
-            ctx.globalCompositeOperation = 'lighter';
-            const theme = THEMES[currentThemeIdx];
-            for (let col of columns) col.draw(ctx, theme, height);
-            ctx.globalCompositeOperation = 'source-over';
-        }
-        
-        // если матрица выключена — затемняем полностью и рисуем черный фон
-        function handleMatrixBackground() {
-            if (!ctx) return;
-            if (!matrixActive) {
-                ctx.fillStyle = '#000000';
-                ctx.fillRect(0, 0, width, height);
-            } else {
-                // ничего не делаем, drawRain сам нарисует с затуханием
-            }
-        }
-        
-        function animateMatrix() {
-            if (!matrixActive) {
-                handleMatrixBackground();
-            } else {
-                updateRain();
-                drawRain();
-            }
-            animationId = requestAnimationFrame(animateMatrix);
-        }
-        
-        function resizeCanvas() {
-            width = window.innerWidth;
-            height = window.innerHeight;
-            canvas.width = width;
-            canvas.height = height;
-            if (ctx) {
-                ctx.font = `${FONT_SIZE}px monospace`;
-                ctx.textBaseline = "top";
-            }
-            if (matrixActive) initMatrixRain();
-            else {
-                // просто чёрный фон
-                if(ctx) ctx.fillStyle = '#000000', ctx.fillRect(0,0,width,height);
-            }
-        }
-        
-        function toggleMatrix(forceState) {
-            if (forceState !== undefined) matrixActive = forceState;
-            else matrixActive = !matrixActive;
-            
-            const indicator = document.getElementById('matrixStatusIndicator');
-            if (matrixActive) {
-                indicator.innerHTML = "🌧️ MATRIX RAIN: ACTIVE";
-                indicator.style.color = "#aaffcc";
-                initMatrixRain();
-                // очистка фона одним кадром
-                if(ctx) ctx.fillStyle = '#000000', ctx.fillRect(0,0,width,height);
-            } else {
-                indicator.innerHTML = "⛔ MATRIX RAIN: OFF";
-                indicator.style.color = "#aa8888";
-                if(ctx) {
-                    ctx.fillStyle = '#000000';
-                    ctx.fillRect(0,0,width,height);
-                }
-            }
-            addConsoleLine(`[SYSTEM] Matrix rain ${matrixActive ? "активирован" : "деактивирован"}.`);
-        }
-        
-        function cycleTheme() {
-            currentThemeIdx = (currentThemeIdx + 1) % THEMES.length;
-            addConsoleLine(`[THEME] Цветовая схема изменена на ${currentThemeIdx+1}. (${THEMES[currentThemeIdx].main})`);
-        }
-        
-        // ----- консоль и интерфейс как в примере Hackertyper -----
-        const consoleDiv = document.getElementById('consoleLog');
-        const commandInput = document.getElementById('commandInput');
-        
-        function addConsoleLine(text) {
-            const line = document.createElement('div');
-            line.className = 'console-line';
-            line.innerHTML = `> ${text}`;
-            consoleDiv.appendChild(line);
-            line.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
-        
-        function clearConsole() {
-            while (consoleDiv.children.length > 0) {
-                consoleDiv.removeChild(consoleDiv.firstChild);
-            }
-            addConsoleLine("Консоль очищена. Сеанс защищён.");
-        }
-        
-        function hackSimulation() {
-            const msgs = [
-                "Взлом защищённого узла...", "Обход файрвола...", "Декодирование SSL трафика...",
-                "Доступ к защищённому каналу GRANTED", "Извлечение хэшей...", "ROOT-доступ получен",
-                "Matrix протокол стабилизирован", "Инъекция шелл-кода..."
-            ];
-            let i = 0;
-            const interval = setInterval(() => {
-                if (i < msgs.length) {
-                    addConsoleLine(`[HACK] ${msgs[i]}`);
-                    i++;
+        function initRareColumns() {
+            columns = [];
+            for(let i=0; i<COLUMNS; i++) {
+                let col = new RareRainColumn(i);
+                let xPos = col.x;
+                let isLeftZone = (xPos >= 0 && xPos <= 34);
+                let isRightZone = (xPos >= 248 && xPos <= 758);
+                
+                if(isLeftZone || isRightZone) {
+                    col.baseSpeed = 1.0 + Math.random() * 1.0;
+                    col.baseSpawnChance = 0.045 + Math.random() * 0.055;
+                    col.maxLength = 4 + Math.floor(Math.random() * 8);
                 } else {
-                    clearInterval(interval);
-                    addConsoleLine("[✔] Симуляция завершена. Уровень угрозы: НИЗКИЙ.");
+                    col.baseSpeed = 0.7 + Math.random() * 0.8;
+                    col.baseSpawnChance = 0.028 + Math.random() * 0.035;
+                    col.maxLength = 3 + Math.floor(Math.random() * 5);
                 }
-            }, 400);
-        }
-        
-        function systemInfo() {
-            addConsoleLine(`OS: HACKER_TERMINAL // MATRIX_RAIN v2.0`);
-            addConsoleLine(`Экран: ${width}x${height} | Символов в наборе: ${SYMBOLS.length}`);
-            addConsoleLine(`Цветовая тема: ${THEMES[currentThemeIdx].main} | FPS стабильный`);
-            addConsoleLine(`Matrix Rain: ${matrixActive ? "ВКЛ" : "ВЫКЛ"} | Нажмите "MATRIX RAIN" для переключения`);
-        }
-        
-        function processCommand(cmd) {
-            const lower = cmd.trim().toLowerCase();
-            if (lower === "matrix") {
-                toggleMatrix();
-            } else if (lower === "clear") {
-                clearConsole();
-            } else if (lower === "theme") {
-                cycleTheme();
-            } else if (lower === "hack") {
-                hackSimulation();
-            } else if (lower === "info") {
-                systemInfo();
-            } else if (lower === "help") {
-                addConsoleLine("Доступные команды: matrix, clear, theme, hack, info");
-            } else if (lower !== "") {
-                addConsoleLine(`Неизвестная команда: "${cmd}". Введите "help" для списка.`);
+                if(isRightZone) {
+                    col.baseSpawnChance = Math.min(0.1, col.baseSpawnChance + 0.018);
+                }
+                col.speed = col.baseSpeed;
+                col.spawnChance = col.baseSpawnChance;
+                col.originalSpawnChance = col.baseSpawnChance;
+                columns.push(col);
             }
         }
         
-        // инициализация кнопок
-        function bindButtons() {
-            const btns = document.querySelectorAll('.tool-btn');
-            btns.forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    const cmd = btn.getAttribute('data-cmd');
-                    if (cmd === 'matrix') toggleMatrix();
-                    else if (cmd === 'clear') clearConsole();
-                    else if (cmd === 'theme') cycleTheme();
-                    else if (cmd === 'hack') hackSimulation();
-                    else if (cmd === 'info') systemInfo();
-                    else addConsoleLine(`[кнопка] ${cmd} — действие не определено.`);
-                });
-            });
+        // ---- ОТРИСОВКА ПРЯМОУГОЛЬНИКОВ ИЗ ФАЙЛА ----
+        function drawFileZones(frame) {
+            const leftRects = [
+                [0,75,18,126], [0,136,19,193], [0,203,20,259], [0,269,20,326], [0,336,20,392],
+                [0,402,20,459], [0,469,20,526], [0,536,20,593], [0,603,20,660], [0,670,20,727],
+                [0,737,20,794], [0,804,20,861], [0,871,20,928], [0,938,20,995], [0,987,20,998]
+            ];
+            const rightRects = [
+                [250,76,748,119], [250,122,748,156], [250,159,748,192], [250,195,748,229], [250,232,748,266],
+                [250,268,748,302], [250,305,748,339], [250,342,748,376], [250,379,748,413], [250,416,748,450],
+                [250,453,748,487], [250,490,748,524], [250,527,748,561], [250,564,748,598], [250,601,748,635],
+                [250,638,748,672], [250,675,748,709], [250,712,748,746], [250,749,748,783], [250,786,748,820],
+                [250,823,748,857], [250,860,748,894], [250,897,748,931], [250,934,748,968]
+            ];
+            
+            ctx.save();
+            let pulse = 0.3 + Math.sin(frame * 0.018) * 0.12;
+            ctx.globalAlpha = pulse;
+            ctx.lineWidth = 1.2;
+            ctx.strokeStyle = "#6f6";
+            ctx.setLineDash([4, 8]);
+            
+            for(let rect of leftRects) {
+                let [x1,y1,x2,y2] = rect;
+                let w = x2 - x1;
+                let h = y2 - y1;
+                ctx.strokeRect(x1, y1, w, h);
+                ctx.fillStyle = "#0a1a0a";
+                ctx.fillRect(x1, y1, w, h);
+            }
+            for(let rect of rightRects) {
+                let [x1,y1,x2,y2] = rect;
+                let w = x2 - x1;
+                let h = y2 - y1;
+                ctx.strokeRect(x1, y1, w, h);
+                ctx.fillStyle = "#0a1a0a";
+                ctx.fillRect(x1, y1, w, h);
+            }
+            ctx.setLineDash([]);
+            
+            // Текст внутри зон — с медленной сменой
+            ctx.globalAlpha = 0.75;
+            ctx.font = "bold 12px monospace";
+            ctx.fillStyle = "#bfb";
+            for(let i=0; i<leftRects.length; i++) {
+                let rect = leftRects[i];
+                let [x1,y1,x2,y2] = rect;
+                let midY = (y1+y2)/2;
+                if(Math.sin(frame * 0.025 + i) > -0.1) {
+                    ctx.fillText("#2%87", x1+2, midY-3);
+                    ctx.fillText("hfpf", x1+2, midY+7);
+                }
+            }
+            for(let i=0; i<rightRects.length; i++) {
+                let rect = rightRects[i];
+                let [x1,y1,x2,y2] = rect;
+                let midY = (y1+y2)/2;
+                let phase = Math.floor(frame * 0.012 + i) % 6;
+                if(phase === 0) ctx.fillText("fh f e e w o i l l", x1+10, midY-4);
+                else if(phase === 1) ctx.fillText('"- =   d e &8', x1+12, midY+3);
+                else if(phase === 2) ctx.fillText("() %3!! @# $%", x1+15, midY+10);
+                else if(phase === 3) ctx.fillText("&&&  HHkx+", x1+18, midY-2);
+                else if(phase === 4) ctx.fillText("# 2 %87 hfpf", x1+10, midY+5);
+                else ctx.fillText("⌇⁇ ⧩ ‼", x1+22, midY-6);
+            }
+            ctx.restore();
         }
         
-        // запуск матрицы и анимации
-        function start() {
-            ctx = canvas.getContext('2d');
-            resizeCanvas();
-            initMatrixRain();
-            animateMatrix();
-            bindButtons();
+        // Фон
+        function drawBackground() {
+            const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            grad.addColorStop(0, '#011101');
+            grad.addColorStop(1, '#000200');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
             
-            window.addEventListener('resize', () => {
-                setTimeout(() => {
-                    resizeCanvas();
-                    if(matrixActive) initMatrixRain();
-                }, 80);
-            });
+            ctx.globalAlpha = 0.07;
+            ctx.font = "10px monospace";
+            ctx.fillStyle = "#3a3";
+            for(let i=0; i<40; i++) {
+                let x = (globalFrame * 0.25 + i * 127) % canvas.width;
+                let y = (globalFrame * 0.18 + i * 79) % canvas.height;
+                ctx.fillText("·", x, y);
+            }
+            ctx.globalAlpha = 1.0;
+        }
+        
+        // Обновление счетчика капель
+        function updateDropCounter() {
+            let total = columns.reduce((sum, col) => sum + col.drops.length, 0);
+            dropCounterSpan.innerHTML = `💧 ${total}`;
+        }
+        
+        // АНИМАЦИЯ
+        function animateRareRain() {
+            // Получаем значения слайдеров
+            let density = parseFloat(densitySlider.value);
+            let speedMult = parseFloat(speedSlider.value);
             
-            commandInput.addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') {
-                    const val = commandInput.value;
-                    if (val.trim().length > 0) {
-                        processCommand(val);
-                    }
-                    commandInput.value = '';
+            for(let col of columns) {
+                col.update(globalFrame, density, speedMult);
+            }
+            
+            drawBackground();
+            
+            for(let col of columns) {
+                col.draw(ctx, CHAR_SIZE);
+            }
+            
+            drawFileZones(globalFrame);
+            updateDropCounter();
+            
+            globalFrame++;
+            requestAnimationFrame(animateRareRain);
+        }
+        
+        // Эффект ряби при клике + добавление капель
+        function addRippleAndDrops(mx, my) {
+            let nearestCol = null;
+            let minD = 55;
+            for(let col of columns) {
+                let d = Math.abs(col.x - mx);
+                if(d < minD) {
+                    minD = d;
+                    nearestCol = col;
                 }
-            });
-            
-            // дополнительный клик по фону — не мешает
-            addConsoleLine("> Интерфейс готов. Используйте команды или кнопки. MATRIX RAIN переключается.");
+            }
+            if(nearestCol && nearestCol.drops.length < 14) {
+                let addCount = 2 + Math.floor(Math.random() * 3);
+                for(let i=0; i<addCount; i++) {
+                    nearestCol.drops.push({
+                        y: my - 10 + i * 16,
+                        char: getChaoticChar(),
+                        brightness: 0.92 - i*0.1
+                    });
+                }
+                nearestCol.updateBrightness();
+                nearestCol.baseSpeed += 0.45;
+                setTimeout(() => { 
+                    if(nearestCol) nearestCol.baseSpeed = Math.max(0.6, nearestCol.baseSpeed - 0.45); 
+                }, 380);
+            }
+            // дополнительная волна для соседних колонок
+            for(let col of columns) {
+                let dist = Math.abs(col.x - mx);
+                if(dist < 70 && col !== nearestCol) {
+                    col.baseSpeed += 0.2;
+                    setTimeout(() => { if(col) col.baseSpeed = Math.max(0.6, col.baseSpeed - 0.2); }, 300);
+                }
+            }
+        }
+        
+        // Обработчики
+        canvas.addEventListener('click', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            let mx = (e.clientX - rect.left) * scaleX;
+            let my = (e.clientY - rect.top) * scaleY;
+            addRippleAndDrops(mx, my);
+        });
+        
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const rect = canvas.getBoundingClientRect();
+            const touch = e.touches[0];
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            let mx = (touch.clientX - rect.left) * scaleX;
+            let my = (touch.clientY - rect.top) * scaleY;
+            addRippleAndDrops(mx, my);
+        });
+        
+        // Режим "турбо" по зажатию Shift
+        let turboActive = false;
+        document.addEventListener('keydown', (e) => {
+            if(e.shiftKey) {
+                turboActive = true;
+                speedSlider.value = '2.0';
+                const event = new Event('input');
+                speedSlider.dispatchEvent(event);
+                document.getElementById('statsPanel').innerHTML = '⚡ ТУРБО-РЕЖИМ АКТИВЕН (SHIFT) ⚡';
+                setTimeout(() => {
+                    if(!turboActive) document.getElementById('statsPanel').innerHTML = '🌀 МАТРИЦА • РЕЖИМ: РЕДКИЙ';
+                }, 2000);
+            }
+            if(e.code === 'Space') {
+                // мини-вспышка, добавим случайные символы по всему экрану (но не спам)
+                for(let col of columns) {
+                    if(Math.random() < 0.2 && col.drops.length < 10) {
+                        col.drops.push({
+                            y: -15 - Math.random() * 40,
+                            char: getChaoticChar(),
+                            brightness: 0.95
+                        });
+                        col.updateBrightness();
+                    }
+                }
+            }
+        });
+        document.addEventListener('keyup', (e) => {
+            if(e.key === 'Shift') {
+                turboActive = false;
+                speedSlider.value = '1.0';
+                const event = new Event('input');
+                speedSlider.dispatchEvent(event);
+                document.getElementById('statsPanel').innerHTML = '🌀 МАТРИЦА • РЕЖИМ: РЕДКИЙ';
+            }
+        });
+        
+        // связываем слайдеры с отображением
+        densitySlider.addEventListener('input', () => {
+            let val = densitySlider.value;
+            document.getElementById('statsPanel').innerHTML = `🌧️ Плотность: ${val} | Скорость: ${speedSlider.value}`;
+            setTimeout(() => {
+                if(!turboActive) document.getElementById('statsPanel').innerHTML = '🌀 МАТРИЦА • РЕЖИМ: РЕДКИЙ';
+            }, 1200);
+        });
+        speedSlider.addEventListener('input', () => {
+            let val = speedSlider.value;
+            document.getElementById('statsPanel').innerHTML = `⚡ Скорость: ${val} | Плотность: ${densitySlider.value}`;
+            setTimeout(() => {
+                if(!turboActive) document.getElementById('statsPanel').innerHTML = '🌀 МАТРИЦА • РЕЖИМ: РЕДКИЙ';
+            }, 1200);
+        });
+        
+        // Запуск
+        function start() {
+            initRareColumns();
+            animateRareRain();
+            console.log("%c🌧️ КОДОВЫЙ ДОЖДЬ | РЕДКИЙ РЕЖИМ | #2%87 hfpf... | Shift - турбо | клик - всплеск", "color:#8f8;font-size:13px");
         }
         
         start();
